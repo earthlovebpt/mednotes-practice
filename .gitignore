@@ -1,0 +1,32 @@
+node_modules/
+.DS_Store
+tmp/
+output/
+coverage/
+*.log
+
+# Source study materials stay local.
+material/
+
+# Credentials and local authentication settings stay local.
+.env
+.env.*
+.npmrc
+.pypirc
+.netrc
+credentials
+credentials.*
+secrets
+secrets.*
+*.pem
+*.key
+*.p12
+*.pfx
+.aws/
+.ssh/
+.codex/
+.agents/
+
+# Keep local Sites state out of future commits. The tracked hosting manifest
+# contains only the Site identifier and static-directory configuration.
+.openai/
