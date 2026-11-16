@@ -20,6 +20,57 @@ node --test tests/session.test.cjs
 
 The checks cover question integrity, shuffled attempts, topic filtering, stable session order, answer tracking, feedback, and review behavior.
 
+## Deploy to Railway
+
+Production app: [mednotes-practice-production.up.railway.app](https://mednotes-practice-production.up.railway.app/).
+
+Railway hosts the app used on mobile. The ChatGPT Sites URL is a separate deployment. Updating Sites does not update Railway.
+
+The Railway service currently uses manual CLI uploads and has no GitHub source connected. Pushing to GitHub alone does not deploy this service.
+
+Run these commands from the repository root, which contains `package.json`, `server.js`, and `dist/`. Railway runs `npm start`; the server listens on Railway's `PORT` environment variable.
+
+### First-time setup
+
+Sign in through the official Railway CLI, then link the existing production service:
+
+```sh
+npx --yes @railway/cli login
+npx --yes @railway/cli link \
+  --project fc9314f8-fef5-4db1-9faa-6c3aaadafa1d \
+  --service mednotes-practice \
+  --environment production
+```
+
+CLI authentication stays outside the repository. Do not copy credentials or the `material/` folder into the deployment. The CLI respects `.gitignore` and `.railwayignore`.
+
+### Publish an update
+
+```sh
+node --test tests/session.test.cjs
+npx --yes @railway/cli up \
+  --service mednotes-practice \
+  --environment production \
+  --message "Describe the update"
+```
+
+This uploads the local code and waits for deployment to finish. Commit and push the same changes to GitHub so the repository matches the deployed code.
+
+### Verify the deployment
+
+```sh
+npx --yes @railway/cli deployment list \
+  --service mednotes-practice \
+  --environment production \
+  --limit 1 --json
+```
+
+Confirm the latest deployment has status `SUCCESS`, then refresh the production URL on a phone and open the changed topic. For the convulsive disorder update, the Neurology card should show **Convulsive disorders — 24 practice questions**, and starting a session should use a shuffled question order.
+
+If using `up --detach`, the upload returning successfully only means the deployment was queued. Check the deployment status before reporting it as live.
+
+See the official [Railway deployment documentation](https://docs.railway.com/cli/up).
+
 ## Project files
 
 - `dist/`: static app files and the question bank.
