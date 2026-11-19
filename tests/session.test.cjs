@@ -36,14 +36,52 @@ function app() {
   };
 }
 
-test('the new bank has 24 complete, uniquely identified source-linked questions', () => {
+test('all question sets are complete, uniquely identified and source-linked', () => {
   const a = app();
-  assert.equal(a.run('QUESTIONS.length'), 46);
-  assert.equal(a.run('new Set(QUESTIONS.map(q=>q.id)).size'), 46);
+  assert.equal(a.run('QUESTIONS.length'), 118);
+  assert.equal(a.run('new Set(QUESTIONS.map(q=>q.id)).size'), 118);
   assert.equal(a.run('QUESTIONS.filter(q=>q.group==="Neurology").length'), 24);
   assert.equal(a.run('QUESTIONS.every(q=>q.choices.length===5 && q.choices.filter(c=>c.letter===q.answer).length===1 && q.hint && q.explanation && q.source)'), true);
   assert.equal(a.run('QUESTIONS.filter(q=>q.group==="Neurology").every(q=>q.source.includes("Convulsive-Disorder-lecture.pdf"))'), true);
   assert.match(a.run('home()'), /24 practice questions/);
+});
+
+test('each dermatology and allergy set is reachable and cites valid PDF pages', () => {
+  const a = app();
+  const sets = [
+    ['Skin infections', 'S', 36, 'Common-skin-infection-lecture.pdf', 191],
+    ['Allergic dermatoses', 'A', 20, 'Common-allergic-dermatosis.pdf', 63],
+    ['Urticaria', 'U', 16, 'Urticaria-lecture.pdf', 30],
+  ];
+  const stems = JSON.parse(a.run('JSON.stringify(QUESTIONS.map(q=>q.stem))'));
+  assert.equal(new Set(stems).size, stems.length);
+  for (const [group, prefix, count, pdf, pages] of sets) {
+    assert.ok(a.run('home()').includes(`data-group="${group}"`));
+    a.run(`setView("practice",${JSON.stringify(group)})`);
+    const questions = JSON.parse(a.run('JSON.stringify(list())'));
+    assert.equal(questions.length, count);
+    for (const q of questions) {
+      assert.ok(q.id.startsWith(prefix));
+      assert.equal(q.group, group);
+      assert.ok(q.source.startsWith(pdf + ', '));
+      assert.deepEqual(q.choices.map(c=>c.letter), ['A','B','C','D','E']);
+      assert.equal(new Set(q.choices.map(c=>c.text)).size, 5);
+      const cited = q.source.match(/, pp?\. ([\d, -]+)\./);
+      assert.ok(cited, `${q.id} must cite PDF page numbers`);
+      for (const number of cited[1].match(/\d+/g).map(Number)) {
+        assert.ok(number >= 1 && number <= pages, `${q.id} cites a page outside its PDF`);
+      }
+    }
+    assert.ok(a.run('practice()').includes(`<option selected>${group}</option>`));
+    for (let i = 0; i < count; i++) {
+      assert.ok(a.run('practice()').includes(`QUESTION ${i+1} OF ${count}`));
+      a.click({ choice: a.run('list()[state.index].answer') });
+      a.click({ action: 'check' });
+      assert.match(a.run('practice()'), /That’s right/);
+      a.click({ action: 'next' });
+    }
+    assert.equal(a.run('state.view'), 'home');
+  }
 });
 
 test('new attempts shuffle the full bank without mutating it or losing questions', () => {
@@ -52,8 +90,8 @@ test('new attempts shuffle the full bank without mutating it or losing questions
   a.run('setView("practice")');
   const first = a.ids();
   assert.notEqual(first, original);
-  assert.equal(a.run('list().length'), 46);
-  assert.equal(a.run('new Set(list().map(q=>q.id)).size'), 46);
+  assert.equal(a.run('list().length'), 118);
+  assert.equal(a.run('new Set(list().map(q=>q.id)).size'), 118);
   a.run('setView("home");setView("practice")');
   assert.notEqual(a.ids(), first);
   assert.equal(a.run('QUESTIONS.map(q=>q.id).join(",")'), original);
@@ -61,7 +99,7 @@ test('new attempts shuffle the full bank without mutating it or losing questions
 
 test('topic sessions include exactly the selected topic and keep their order on render', () => {
   const a = app();
-  for (const [topic, count] of [['Cardiology', 12], ['Pediatrics', 10], ['Neurology', 24]]) {
+  for (const [topic, count] of [['Cardiology', 12], ['Pediatrics', 10], ['Neurology', 24], ['Skin infections', 36], ['Allergic dermatoses', 20], ['Urticaria', 16]]) {
     a.run(`setView("practice",${JSON.stringify(topic)})`);
     assert.equal(a.run('list().length'), count);
     assert.equal(a.run(`list().every(q=>q.group===${JSON.stringify(topic)})`), true);

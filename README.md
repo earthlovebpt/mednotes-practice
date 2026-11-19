@@ -2,6 +2,21 @@
 
 A medical exam practice app with multiple-choice questions, hints, answer explanations, source references, flashcards, and a review queue. Questions are shuffled at the start of each practice or review session, with a stable order throughout that session.
 
+## Question bank
+
+The app contains 118 practice questions across six selectable topics:
+
+| Topic | Questions |
+| --- | ---: |
+| Congenital heart disease | 12 |
+| Pediatrics essentials | 10 |
+| Convulsive disorders | 24 |
+| Common skin infections | 36 |
+| Allergic dermatoses | 20 |
+| Urticaria and angioedema | 16 |
+
+The skin infection, allergic dermatosis, and urticaria sets are based on the corresponding lecture PDFs. Questions cite PDF pages; conflicting or older clinical details are checked against current professional guidance. All content retains the app's draft-for-editor-review label.
+
 ## Run locally
 
 Requires Node.js 20 or newer. No dependencies need to be installed.
@@ -65,7 +80,7 @@ npx --yes @railway/cli deployment list \
   --limit 1 --json
 ```
 
-Confirm the latest deployment has status `SUCCESS`, then refresh the production URL on a phone and open the changed topic. For the convulsive disorder update, the Neurology card should show **Convulsive disorders — 24 practice questions**, and starting a session should use a shuffled question order.
+Confirm the latest deployment has status `SUCCESS`, then refresh the production URL on a phone. All six topic cards in the question bank above should be accessible under **Find your focus**. Open each changed topic, confirm its question count, and check that starting a new session uses a shuffled question order.
 
 If using `up --detach`, the upload returning successfully only means the deployment was queued. Check the deployment status before reporting it as live.
 
