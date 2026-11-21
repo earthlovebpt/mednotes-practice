@@ -38,20 +38,25 @@ function app() {
 
 test('all question sets are complete, uniquely identified and source-linked', () => {
   const a = app();
-  assert.equal(a.run('QUESTIONS.length'), 118);
-  assert.equal(a.run('new Set(QUESTIONS.map(q=>q.id)).size'), 118);
+  assert.equal(a.run('QUESTIONS.length'), 230);
+  assert.equal(a.run('new Set(QUESTIONS.map(q=>q.id)).size'), 230);
   assert.equal(a.run('QUESTIONS.filter(q=>q.group==="Neurology").length'), 24);
   assert.equal(a.run('QUESTIONS.every(q=>q.choices.length===5 && q.choices.filter(c=>c.letter===q.answer).length===1 && q.hint && q.explanation && q.source)'), true);
   assert.equal(a.run('QUESTIONS.filter(q=>q.group==="Neurology").every(q=>q.source.includes("Convulsive-Disorder-lecture.pdf"))'), true);
   assert.match(a.run('home()'), /24 practice questions/);
 });
 
-test('each dermatology and allergy set is reachable and cites valid PDF pages', () => {
+test('each lecture set is reachable and cites valid PDF pages', () => {
   const a = app();
   const sets = [
     ['Skin infections', 'S', 36, 'Common-skin-infection-lecture.pdf', 191],
     ['Allergic dermatoses', 'A', 20, 'Common-allergic-dermatosis.pdf', 63],
     ['Urticaria', 'U', 16, 'Urticaria-lecture.pdf', 30],
+    ['Acute diarrhea', 'D', 24, 'Acute-diarrhea-lecture.pdf', 49],
+    ['Allergic disease', 'R', 20, 'Common-allergic-disease-lecture.pdf', 47],
+    ['Liver disease', 'L', 24, 'Common-liver-disease-lecture.pdf', 72],
+    ['Nutrition and growth', 'M', 20, 'PEM-obesity-lecture.pdf', 25],
+    ['Neonatal jaundice', 'J', 24, 'neonatal-jaundice_handout-lecture.pdf', 107],
   ];
   const stems = JSON.parse(a.run('JSON.stringify(QUESTIONS.map(q=>q.stem))'));
   assert.equal(new Set(stems).size, stems.length);
@@ -90,8 +95,8 @@ test('new attempts shuffle the full bank without mutating it or losing questions
   a.run('setView("practice")');
   const first = a.ids();
   assert.notEqual(first, original);
-  assert.equal(a.run('list().length'), 118);
-  assert.equal(a.run('new Set(list().map(q=>q.id)).size'), 118);
+  assert.equal(a.run('list().length'), 230);
+  assert.equal(a.run('new Set(list().map(q=>q.id)).size'), 230);
   a.run('setView("home");setView("practice")');
   assert.notEqual(a.ids(), first);
   assert.equal(a.run('QUESTIONS.map(q=>q.id).join(",")'), original);
@@ -99,7 +104,7 @@ test('new attempts shuffle the full bank without mutating it or losing questions
 
 test('topic sessions include exactly the selected topic and keep their order on render', () => {
   const a = app();
-  for (const [topic, count] of [['Cardiology', 12], ['Pediatrics', 10], ['Neurology', 24], ['Skin infections', 36], ['Allergic dermatoses', 20], ['Urticaria', 16]]) {
+  for (const [topic, count] of [['Cardiology', 12], ['Pediatrics', 10], ['Neurology', 24], ['Skin infections', 36], ['Allergic dermatoses', 20], ['Urticaria', 16], ['Acute diarrhea', 24], ['Allergic disease', 20], ['Liver disease', 24], ['Nutrition and growth', 20], ['Neonatal jaundice', 24]]) {
     a.run(`setView("practice",${JSON.stringify(topic)})`);
     assert.equal(a.run('list().length'), count);
     assert.equal(a.run(`list().every(q=>q.group===${JSON.stringify(topic)})`), true);
