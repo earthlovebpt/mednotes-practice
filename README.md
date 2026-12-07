@@ -4,7 +4,7 @@ A medical exam practice app with multiple-choice questions, hints, answer explan
 
 ## Question bank
 
-The app contains 230 practice questions across eleven selectable topics:
+The app contains 310 practice questions across sixteen selectable topics:
 
 | Topic | Questions |
 | --- | ---: |
@@ -19,6 +19,11 @@ The app contains 230 practice questions across eleven selectable topics:
 | Common liver disease | 24 |
 | PEM, obesity and growth | 20 |
 | Neonatal jaundice | 24 |
+| Fever without source | 16 |
+| Dengue | 16 |
+| Infectious disease and tropical infection | 16 |
+| Pediatric hematologic malignancy | 16 |
+| Transfusion medicine | 16 |
 
 The lecture-based sets are derived from their corresponding PDF documents. Questions cite PDF pages; conflicting or older clinical details are checked against current professional guidance. All content retains the app's draft-for-editor-review label.
 
@@ -85,7 +90,7 @@ npx --yes @railway/cli deployment list \
   --limit 1 --json
 ```
 
-Confirm the latest deployment has status `SUCCESS`, then refresh the production URL on a phone. All eleven topic cards in the question bank above should be accessible under **Find your focus**. Open each changed topic, confirm its question count, and check that starting a new session uses a shuffled question order.
+Confirm the latest deployment has status `SUCCESS`, then refresh the production URL on a phone. All sixteen topic cards in the question bank above should be accessible under **Find your focus**. Open each changed topic, confirm its question count, and check that starting a new session uses a shuffled question order.
 
 If using `up --detach`, the upload returning successfully only means the deployment was queued. Check the deployment status before reporting it as live.
 

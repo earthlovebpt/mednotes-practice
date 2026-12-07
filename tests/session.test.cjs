@@ -38,8 +38,8 @@ function app() {
 
 test('all question sets are complete, uniquely identified and source-linked', () => {
   const a = app();
-  assert.equal(a.run('QUESTIONS.length'), 230);
-  assert.equal(a.run('new Set(QUESTIONS.map(q=>q.id)).size'), 230);
+  assert.equal(a.run('QUESTIONS.length'), 310);
+  assert.equal(a.run('new Set(QUESTIONS.map(q=>q.id)).size'), 310);
   assert.equal(a.run('QUESTIONS.filter(q=>q.group==="Neurology").length'), 24);
   assert.equal(a.run('QUESTIONS.every(q=>q.choices.length===5 && q.choices.filter(c=>c.letter===q.answer).length===1 && q.hint && q.explanation && q.source)'), true);
   assert.equal(a.run('QUESTIONS.filter(q=>q.group==="Neurology").every(q=>q.source.includes("Convulsive-Disorder-lecture.pdf"))'), true);
@@ -57,12 +57,17 @@ test('each lecture set is reachable and cites valid PDF pages', () => {
     ['Liver disease', 'L', 24, 'Common-liver-disease-lecture.pdf', 72],
     ['Nutrition and growth', 'M', 20, 'PEM-obesity-lecture.pdf', 25],
     ['Neonatal jaundice', 'J', 24, 'neonatal-jaundice_handout-lecture.pdf', 107],
+    ['Fever without source', 'FWS', 16, 'Fever-without-source-lecture.pdf', 29],
+    ['Dengue', 'DEN', 16, 'Dengue-lecture.pdf', 46],
+    ['Infectious disease and tropical infection', 'IDT', 16, 'Infectious-disease-and-tropical-infection-lecture.pdf', 44],
+    ['Pediatric hematologic malignancy', 'PHM', 16, 'Pediatric-hematologic-malignancy-lecture.pdf', 51],
+    ['Transfusion medicine', 'TXM', 16, 'Transfusion-medicine-lecture.pdf', 45],
   ];
   const stems = JSON.parse(a.run('JSON.stringify(QUESTIONS.map(q=>q.stem))'));
   assert.equal(new Set(stems).size, stems.length);
   for (const [group, prefix, count, pdf, pages] of sets) {
     assert.ok(a.run('home()').includes(`data-group="${group}"`));
-    a.run(`setView("practice",${JSON.stringify(group)})`);
+    a.click({ group });
     const questions = JSON.parse(a.run('JSON.stringify(list())'));
     assert.equal(questions.length, count);
     for (const q of questions) {
@@ -95,8 +100,8 @@ test('new attempts shuffle the full bank without mutating it or losing questions
   a.run('setView("practice")');
   const first = a.ids();
   assert.notEqual(first, original);
-  assert.equal(a.run('list().length'), 230);
-  assert.equal(a.run('new Set(list().map(q=>q.id)).size'), 230);
+  assert.equal(a.run('list().length'), 310);
+  assert.equal(a.run('new Set(list().map(q=>q.id)).size'), 310);
   a.run('setView("home");setView("practice")');
   assert.notEqual(a.ids(), first);
   assert.equal(a.run('QUESTIONS.map(q=>q.id).join(",")'), original);
